@@ -1,0 +1,823 @@
+<!doctype html>
+<html lang="en">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Technopreneurship Judging Portal</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: #0a0a0a;
+      color: #ffffff;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    html {
+      height: 100%;
+    }
+    .tech-tribe-bg {
+      background: #0a0a0a;
+      position: relative;
+    }
+    .tech-tribe-bg::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: 
+        linear-gradient(135deg, rgba(124, 58, 237, 0.15) 0%, rgba(236, 72, 153, 0.12) 25%, rgba(6, 182, 212, 0.1) 50%, rgba(16, 185, 129, 0.08) 75%, transparent 100%),
+        radial-gradient(ellipse at 20% 30%, rgba(124, 58, 237, 0.2) 0%, rgba(236, 72, 153, 0.15) 30%, transparent 70%),
+        radial-gradient(ellipse at 80% 70%, rgba(6, 182, 212, 0.18) 0%, rgba(16, 185, 129, 0.12) 40%, transparent 80%),
+        radial-gradient(ellipse at 60% 10%, rgba(236, 72, 153, 0.15) 0%, rgba(124, 58, 237, 0.1) 50%, transparent 90%);
+      pointer-events: none;
+      animation: ombreFlow 20s ease-in-out infinite;
+    }
+    .card-shadow {
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .theme-badge {
+      transition: all 0.3s ease;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+    }
+    .theme-badge:hover {
+      transform: translateY(-3px);
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+    .scoring-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+    }
+    .judge-card {
+      background: 
+        linear-gradient(145deg, rgba(255, 255, 255, 0.08) 0%, rgba(124, 58, 237, 0.04) 30%, rgba(236, 72, 153, 0.03) 70%, rgba(6, 182, 212, 0.02) 100%),
+        rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      position: relative;
+      overflow: hidden;
+    }
+    .judge-card::after {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: 
+        radial-gradient(circle, rgba(255, 255, 255, 0.03) 0%, transparent 70%);
+      animation: judgeGlow 4s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+    .tech-header {
+      background: 
+        linear-gradient(135deg, #0a0a0a 0%, rgba(124, 58, 237, 0.08) 25%, rgba(236, 72, 153, 0.06) 50%, rgba(6, 182, 212, 0.04) 75%, #1a1a1a 100%),
+        linear-gradient(225deg, rgba(16, 185, 129, 0.05) 0%, transparent 50%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      position: relative;
+      overflow: hidden;
+    }
+    .tech-header::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: 
+        radial-gradient(ellipse at 30% 20%, rgba(124, 58, 237, 0.1) 0%, transparent 60%),
+        radial-gradient(ellipse at 70% 80%, rgba(236, 72, 153, 0.08) 0%, transparent 60%);
+      animation: headerFlow 15s ease-in-out infinite;
+      pointer-events: none;
+    }
+    .floating-card {
+      backdrop-filter: blur(20px);
+      background: 
+        linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, rgba(124, 58, 237, 0.03) 50%, rgba(236, 72, 153, 0.02) 100%),
+        rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      position: relative;
+      overflow: hidden;
+    }
+    .floating-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.05), transparent);
+      animation: shimmer 3s ease-in-out infinite;
+      pointer-events: none;
+    }
+    .tech-gradient-text {
+      background: linear-gradient(135deg, #7c3aed 0%, #ec4899 50%, #06b6d4 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .tech-button {
+      background: linear-gradient(135deg, #7c3aed 0%, #ec4899 100%);
+      border: none;
+      transition: all 0.3s ease;
+    }
+    .tech-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(124, 58, 237, 0.3);
+    }
+    .category-card {
+      background: 
+        linear-gradient(145deg, rgba(255, 255, 255, 0.06) 0%, rgba(124, 58, 237, 0.03) 50%, rgba(236, 72, 153, 0.02) 100%),
+        rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(10px);
+      transition: all 0.3s ease;
+    }
+    .category-card:hover {
+      transform: translateY(-5px);
+      border-color: rgba(255, 255, 255, 0.3);
+      box-shadow: 0 15px 40px rgba(124, 58, 237, 0.2);
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+    .floating-animation {
+      animation: float 6s ease-in-out infinite;
+    }
+    @keyframes ombreFlow {
+      0%, 100% { 
+        background: 
+          linear-gradient(135deg, rgba(124, 58, 237, 0.15) 0%, rgba(236, 72, 153, 0.12) 25%, rgba(6, 182, 212, 0.1) 50%, rgba(16, 185, 129, 0.08) 75%, transparent 100%),
+          radial-gradient(ellipse at 20% 30%, rgba(124, 58, 237, 0.2) 0%, rgba(236, 72, 153, 0.15) 30%, transparent 70%),
+          radial-gradient(ellipse at 80% 70%, rgba(6, 182, 212, 0.18) 0%, rgba(16, 185, 129, 0.12) 40%, transparent 80%),
+          radial-gradient(ellipse at 60% 10%, rgba(236, 72, 153, 0.15) 0%, rgba(124, 58, 237, 0.1) 50%, transparent 90%);
+      }
+      25% { 
+        background: 
+          linear-gradient(225deg, rgba(236, 72, 153, 0.18) 0%, rgba(6, 182, 212, 0.15) 25%, rgba(16, 185, 129, 0.12) 50%, rgba(124, 58, 237, 0.1) 75%, transparent 100%),
+          radial-gradient(ellipse at 70% 20%, rgba(6, 182, 212, 0.22) 0%, rgba(16, 185, 129, 0.18) 35%, transparent 75%),
+          radial-gradient(ellipse at 30% 80%, rgba(124, 58, 237, 0.2) 0%, rgba(236, 72, 153, 0.15) 45%, transparent 85%),
+          radial-gradient(ellipse at 90% 50%, rgba(16, 185, 129, 0.17) 0%, rgba(6, 182, 212, 0.12) 55%, transparent 95%);
+      }
+      50% { 
+        background: 
+          linear-gradient(315deg, rgba(6, 182, 212, 0.16) 0%, rgba(16, 185, 129, 0.14) 25%, rgba(124, 58, 237, 0.12) 50%, rgba(236, 72, 153, 0.1) 75%, transparent 100%),
+          radial-gradient(ellipse at 40% 60%, rgba(16, 185, 129, 0.24) 0%, rgba(124, 58, 237, 0.19) 32%, transparent 72%),
+          radial-gradient(ellipse at 85% 25%, rgba(236, 72, 153, 0.21) 0%, rgba(6, 182, 212, 0.16) 42%, transparent 82%),
+          radial-gradient(ellipse at 15% 85%, rgba(124, 58, 237, 0.19) 0%, rgba(16, 185, 129, 0.14) 52%, transparent 92%);
+      }
+      75% { 
+        background: 
+          linear-gradient(45deg, rgba(16, 185, 129, 0.17) 0%, rgba(124, 58, 237, 0.14) 25%, rgba(236, 72, 153, 0.11) 50%, rgba(6, 182, 212, 0.09) 75%, transparent 100%),
+          radial-gradient(ellipse at 60% 40%, rgba(236, 72, 153, 0.23) 0%, rgba(6, 182, 212, 0.18) 33%, transparent 73%),
+          radial-gradient(ellipse at 25% 15%, rgba(124, 58, 237, 0.2) 0%, rgba(16, 185, 129, 0.15) 43%, transparent 83%),
+          radial-gradient(ellipse at 75% 90%, rgba(6, 182, 212, 0.18) 0%, rgba(236, 72, 153, 0.13) 53%, transparent 93%);
+      }
+    }
+    @keyframes shimmer {
+      0% { left: -100%; }
+      50% { left: 100%; }
+      100% { left: 100%; }
+    }
+    @keyframes judgeGlow {
+      0% { 
+        transform: rotate(0deg) scale(0.8);
+        opacity: 0.3;
+      }
+      100% { 
+        transform: rotate(360deg) scale(1.2);
+        opacity: 0.1;
+      }
+    }
+    @keyframes headerFlow {
+      0%, 100% {
+        background: 
+          radial-gradient(ellipse at 30% 20%, rgba(124, 58, 237, 0.1) 0%, transparent 60%),
+          radial-gradient(ellipse at 70% 80%, rgba(236, 72, 153, 0.08) 0%, transparent 60%);
+      }
+      33% {
+        background: 
+          radial-gradient(ellipse at 60% 30%, rgba(236, 72, 153, 0.12) 0%, transparent 65%),
+          radial-gradient(ellipse at 20% 70%, rgba(6, 182, 212, 0.1) 0%, transparent 65%);
+      }
+      66% {
+        background: 
+          radial-gradient(ellipse at 80% 60%, rgba(6, 182, 212, 0.11) 0%, transparent 62%),
+          radial-gradient(ellipse at 40% 40%, rgba(16, 185, 129, 0.09) 0%, transparent 62%);
+      }
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="min-h-full">
+  <div class="tech-tribe-bg min-h-full"><!-- Header Section -->
+   <div class="tech-header text-white py-20 relative">
+    <div class="max-w-6xl mx-auto px-6 text-center relative z-10"><!-- University Logo and Name -->
+     <div class="mb-8"><img src="https://imgur.com/uTghrlY.jpg" alt="MSU-IIT CCS Logo" class="w-24 h-24 mx-auto mb-4 rounded-full border-2 border-white/20 shadow-lg" onerror="this.src=''; this.alt='MSU-IIT CCS Logo not available'; this.style.display='none'; this.nextElementSibling.style.display='flex';">
+      <div class="w-24 h-24 mx-auto mb-4 rounded-full bg-gradient-to-br from-blue-600 to-green-600 flex items-center justify-center text-white text-2xl font-bold border-2 border-white/20 shadow-lg" style="display: none;">
+       MSU
+      </div>
+      <div class="text-center mt-4">
+       <h2 class="text-lg font-bold text-white mb-1">Mindanao State University</h2>
+       <h3 class="text-base font-semibold text-blue-300 mb-1">Iligan Institute of Technology</h3>
+       <h4 class="text-sm font-medium text-purple-300 mb-1">College of Computer Studies</h4>
+       <h5 class="text-sm font-medium text-pink-300">Computer Applications Department</h5>
+      </div>
+     </div>
+     <div class="inline-block bg-gradient-to-r from-purple-600/20 to-pink-600/20 backdrop-filter backdrop-blur-sm rounded-full px-8 py-3 mb-8 border border-white/10"><span class="text-white font-semibold text-sm uppercase tracking-wide">🏆 Official Judging Portal</span>
+     </div>
+     <h1 id="event-title" class="text-6xl md:text-7xl font-bold mb-6 tech-gradient-text floating-animation">5th Technopreneurship Pitch Competition</h1>
+     <p class="text-xl text-purple-300 mb-6 font-medium">by Class of Asst. Prof. Stefany Mae V. Caparida, MSc</p>
+     <p id="event-subtitle" class="text-2xl md:text-3xl text-gray-300 mb-10 font-light">Empowering Innovation Through Technology</p>
+     <p id="welcome-message" class="text-lg text-gray-400 max-w-4xl mx-auto leading-relaxed mb-8">Welcome, esteemed judges! Your expertise and insights will help shape the future of technological innovation.</p><!-- Collapsible Welcome Letter -->
+     <div class="max-w-4xl mx-auto"><button id="welcome-toggle" class="bg-gradient-to-r from-purple-600/20 to-pink-600/20 backdrop-filter backdrop-blur-sm rounded-xl px-6 py-3 border border-white/10 text-white font-medium hover:bg-gradient-to-r hover:from-purple-600/30 hover:to-pink-600/30 transition-all duration-300 flex items-center mx-auto"> <span id="toggle-text">📧 Hide Welcome Letter</span>
+       <svg id="toggle-icon" class="w-5 h-5 ml-2 transform transition-transform duration-300 rotate-180" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+       </svg></button>
+      <div id="welcome-content" class="mt-6 bg-gradient-to-br from-purple-900/10 to-blue-900/10 backdrop-filter backdrop-blur-sm rounded-xl p-8 border border-white/10 text-left">
+       <div class="prose prose-invert max-w-none">
+        <h3 class="text-xl font-bold text-purple-300 mb-4">Subject: Welcome to the Judges' Portal – 5th Technopreneurship Pitch Competition</h3>
+        <p class="text-gray-300 mb-4">Dear Esteemed Judges,</p>
+        <p class="text-gray-300 mb-4">First and foremost—thank you for tentatively accepting my invitation to serve as a judge for the 5th Technopreneurship Pitch Competition by the Class of Asst. Prof. Stefany Mae V. Caparida, MSc.</p>
+        <p class="text-gray-300 mb-4">Your expertise, thoughtful perspective, and willingness to engage with student innovators are what make this event truly meaningful. You're not just evaluating ideas—you're mentoring future technopreneurs and helping shape how they communicate, refine, and believe in their solutions.</p>
+        <p class="text-gray-300 mb-4">For Wednesday, November 12, the first block features four teams:</p>
+        <ul class="text-gray-300 mb-4 list-disc list-inside space-y-1">
+         <li>Agridry</li>
+         <li>CliniqLine</li>
+         <li>GreenStamp</li>
+         <li>Solaire</li>
+        </ul>
+        <p class="text-gray-300 mb-4">Their current submissions (pitch decks, brochures, posters) are still in draft form—about 80% complete. At this stage, we ask that you hold off on formal scoring, as final versions will be submitted closer to or on pitch day.</p>
+        <p class="text-gray-300 mb-6">However, if you're able to preview their materials via the shared links, we'd be deeply grateful for any early, informal feedback—even brief notes on clarity, feasibility, or design. This input can help students strengthen their work before their live presentation.</p>
+        <h4 class="text-lg font-bold text-blue-300 mb-3 flex items-center">🎤 Q&amp;A Protocol for Live Pitch</h4>
+        <p class="text-gray-300 mb-4">To keep the session timely and focused, only designated judges will pose live questions during Q&amp;A. All judges, however, must submit scores for each team afterward.</p>
+        <div class="bg-gradient-to-r from-green-600/10 to-emerald-600/10 rounded-lg p-4 mb-4 border border-green-500/20">
+         <h5 class="font-bold text-green-300 mb-2">For GreenStamp &amp; Solaire:</h5>
+         <p class="text-gray-300 mb-2">Live questions will be asked by:</p>
+         <ul class="text-gray-300 list-disc list-inside space-y-1 mb-2">
+          <li>James Thompson</li>
+          <li>Aiko Sarasvaty Prabowo</li>
+          <li>Sean Coen Benson</li>
+          <li>Romel Romero</li>
+         </ul>
+         <p class="text-gray-400 text-sm italic">(Other judges are welcome to share written comments but will not ask live questions.)</p>
+        </div>
+        <div class="bg-gradient-to-r from-orange-600/10 to-amber-600/10 rounded-lg p-4 mb-4 border border-orange-500/20">
+         <h5 class="font-bold text-orange-300 mb-2">For Agridry &amp; ClinicqLine:</h5>
+         <p class="text-gray-300 mb-2">Live questions will be asked by:</p>
+         <ul class="text-gray-300 list-disc list-inside space-y-1 mb-2">
+          <li>Olga Mamlyga</li>
+          <li>Atty. Robert Sanders</li>
+          <li>Tristan Listanco</li>
+          <li>Tan Qian Wen</li>
+         </ul>
+         <p class="text-gray-400 text-sm italic">(Other judges: please provide feedback in writing only during this segment.)</p>
+        </div>
+        <p class="text-gray-300 mb-6">This structure ensures we honor everyone's time while still gathering rich, multi-perspective evaluations.</p>
+        <h4 class="text-lg font-bold text-pink-300 mb-3 flex items-center">📸 Profile Photos &amp; Bionotes</h4>
+        <p class="text-gray-300 mb-6">We'll be displaying your name, photo, and short bio in the virtual "Judges' Corner" for student inspiration. If you'd like to update your photo or bionote, please send your preferred version by November 10.</p>
+        <div class="bg-gradient-to-r from-purple-600/10 to-blue-600/10 rounded-lg p-4 mb-6 border border-purple-500/20">
+         <h5 class="font-bold text-purple-300 mb-2">Formal judging will be based on:</h5>
+         <ul class="text-gray-300 list-none space-y-1">
+          <li>✅ Final deliverables</li>
+          <li>✅ Live pitch performance (Nov. 12, 9:00–11:30 AM, Manila time)</li>
+          <li>✅ Q&amp;A engagement</li>
+         </ul>
+        </div>
+        <p class="text-gray-300 mb-6">Your time, care, and commitment inspire our students more than you may realize. Thank you for being part of this journey.</p>
+        <div class="border-t border-white/10 pt-4">
+         <p class="text-gray-300 mb-1">With sincere appreciation,</p>
+         <p class="font-bold text-purple-300 mb-1">Stefany Mae V. Caparida, MSc</p>
+         <p class="text-gray-400 text-sm">Assistant Professor | Technopreneurship Mentor</p>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div>
+    <div class="absolute inset-0 bg-gradient-to-b from-transparent to-black/20"></div>
+   </div>
+   <div class="max-w-7xl mx-auto px-6 py-12"><!-- Judges Panel -->
+    <div class="floating-card rounded-2xl card-shadow p-8 mb-12">
+     <h2 class="text-3xl font-bold text-white mb-8 text-center">👨‍⚖️ Distinguished Judges Panel</h2>
+     <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6"><!-- James Thompson -->
+      <div class="judge-card rounded-xl p-6 text-center hover:scale-105 transition-all duration-300">
+       <div class="w-24 h-24 mx-auto mb-4 rounded-full overflow-hidden border-3 border-purple-400/30"><img src="https://imgur.com/bRCGFsR.jpg" alt="James Thompson" class="w-full h-full object-cover" onerror="this.src=''; this.alt='Photo not available'; this.style.display='none'; this.nextElementSibling.style.display='flex';">
+        <div class="w-full h-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-white text-2xl font-bold" style="display: none;">
+         JT
+        </div>
+       </div>
+       <h3 class="font-bold text-lg text-white mb-1">James Thompson</h3>
+       <p class="text-purple-300 text-sm mb-2">Venture Capitalist</p>
+       <p class="text-gray-400 text-xs">🇩🇪 Germany</p>
+      </div><!-- Aiko Sarasvaty Prabowo -->
+      <div class="judge-card rounded-xl p-6 text-center hover:scale-105 transition-all duration-300">
+       <div class="w-24 h-24 mx-auto mb-4 rounded-full overflow-hidden border-3 border-green-400/30"><img src="https://imgur.com/OyR2SaB.jpg" alt="Aiko Sarasvaty Prabowo" class="w-full h-full object-cover" onerror="this.src=''; this.alt='Photo not available'; this.style.display='none'; this.nextElementSibling.style.display='flex';">
+        <div class="w-full h-full bg-gradient-to-br from-green-500 to-emerald-500 flex items-center justify-center text-white text-2xl font-bold" style="display: none;">
+         AP
+        </div>
+       </div>
+       <h3 class="font-bold text-lg text-white mb-1">Aiko Sarasvaty Prabowo</h3>
+       <p class="text-green-300 text-sm mb-2">Environmental Engineer &amp; SeaBRnet Youth Focal Point</p>
+       <p class="text-gray-400 text-xs">🇮🇩 Indonesia</p>
+      </div><!-- Sean Coen Benson -->
+      <div class="judge-card rounded-xl p-6 text-center hover:scale-105 transition-all duration-300">
+       <div class="w-24 h-24 mx-auto mb-4 rounded-full overflow-hidden border-3 border-blue-400/30"><img src="https://imgur.com/9NHBcWp.jpg" alt="Sean Coen Benson" class="w-full h-full object-cover" onerror="this.src=''; this.alt='Photo not available'; this.style.display='none'; this.nextElementSibling.style.display='flex';">
+        <div class="w-full h-full bg-gradient-to-br from-blue-500 to-cyan-500 flex items-center justify-center text-white text-2xl font-bold" style="display: none;">
+         SB
+        </div>
+       </div>
+       <h3 class="font-bold text-lg text-white mb-1">Sean Coen Benson</h3>
+       <p class="text-blue-300 text-sm mb-2">Founder Tarantap, AI Master Trainer</p>
+       <p class="text-gray-400 text-xs">🇵🇭 Philippines</p>
+      </div><!-- Olga Mamlyga -->
+      <div class="judge-card rounded-xl p-6 text-center hover:scale-105 transition-all duration-300">
+       <div class="w-24 h-24 mx-auto mb-4 rounded-full overflow-hidden border-3 border-pink-400/30"><img src="https://imgur.com/NxtAxp8.jpg" alt="Olga Mamlyga" class="w-full h-full object-cover" onerror="this.src=''; this.alt='Photo not available'; this.style.display='none'; this.nextElementSibling.style.display='flex';">
+        <div class="w-full h-full bg-gradient-to-br from-pink-500 to-rose-500 flex items-center justify-center text-white text-2xl font-bold" style="display: none;">
+         OM
+        </div>
+       </div>
+       <h3 class="font-bold text-lg text-white mb-1">Olga Mamlyga</h3>
+       <p class="text-pink-300 text-sm mb-2">Co-Founder &amp; CEO IT-AI Solutions &amp; Quantum Scouts</p>
+       <p class="text-gray-400 text-xs">🇨🇭 Switzerland</p>
+      </div><!-- Atty. Robert Sanders -->
+      <div class="judge-card rounded-xl p-6 text-center hover:scale-105 transition-all duration-300">
+       <div class="w-24 h-24 mx-auto mb-4 rounded-full overflow-hidden border-3 border-orange-400/30"><img src="https://imgur.com/QdNgOJ5.jpg" alt="Atty. Robert Sanders" class="w-full h-full object-cover" onerror="this.src=''; this.alt='Photo not available'; this.style.display='none'; this.nextElementSibling.style.display='flex';">
+        <div class="w-full h-full bg-gradient-to-br from-orange-500 to-amber-500 flex items-center justify-center text-white text-2xl font-bold" style="display: none;">
+         RS
+        </div>
+       </div>
+       <h3 class="font-bold text-lg text-white mb-1">Atty. Robert Sanders</h3>
+       <p class="text-orange-300 text-sm mb-2">Policy and Legislative Consultant</p>
+       <p class="text-gray-400 text-xs">🇵🇭 Manila, Philippines</p>
+      </div><!-- Tristan Listanco -->
+      <div class="judge-card rounded-xl p-6 text-center hover:scale-105 transition-all duration-300">
+       <div class="w-24 h-24 mx-auto mb-4 rounded-full overflow-hidden border-3 border-teal-400/30"><img src="https://imgur.com/xocB1gi.jpg" alt="Tristan Listanco" class="w-full h-full object-cover" onerror="this.src=''; this.alt='Photo not available'; this.style.display='none'; this.nextElementSibling.style.display='flex';">
+        <div class="w-full h-full bg-gradient-to-br from-teal-500 to-cyan-500 flex items-center justify-center text-white text-2xl font-bold" style="display: none;">
+         TL
+        </div>
+       </div>
+       <h3 class="font-bold text-lg text-white mb-1">Tristan Listanco</h3>
+       <p class="text-teal-300 text-sm mb-2">Southeast Asian Biosphere Reserves Network (SeaBRnet)</p>
+       <p class="text-gray-400 text-xs">🇵🇭 Philippines Region X</p>
+      </div><!-- Tan Qian Wen -->
+      <div class="judge-card rounded-xl p-6 text-center hover:scale-105 transition-all duration-300">
+       <div class="w-24 h-24 mx-auto mb-4 rounded-full overflow-hidden border-3 border-indigo-400/30"><img src="https://imgur.com/roNHAfn.jpg" alt="Tan Qian Wen" class="w-full h-full object-cover" onerror="this.src=''; this.alt='Photo not available'; this.style.display='none'; this.nextElementSibling.style.display='flex';">
+        <div class="w-full h-full bg-gradient-to-br from-indigo-500 to-purple-500 flex items-center justify-center text-white text-2xl font-bold" style="display: none;">
+         TQ
+        </div>
+       </div>
+       <h3 class="font-bold text-lg text-white mb-1">Tan Qian Wen</h3>
+       <p class="text-indigo-300 text-sm mb-2">Vice President IEM Student Section, Multi language debater, Graduate GENIUS@Pintar Centre, UKM</p>
+       <p class="text-gray-400 text-xs">🇲🇾 Malaysia</p>
+      </div><!-- Romel Romero -->
+      <div class="judge-card rounded-xl p-6 text-center hover:scale-105 transition-all duration-300">
+       <div class="w-24 h-24 mx-auto mb-4 rounded-full overflow-hidden border-3 border-red-400/30"><img src="https://imgur.com/LUWbIOX.jpg" alt="Romel Romero" class="w-full h-full object-cover" onerror="this.src=''; this.alt='Photo not available'; this.style.display='none'; this.nextElementSibling.style.display='flex';">
+        <div class="w-full h-full bg-gradient-to-br from-red-500 to-orange-500 flex items-center justify-center text-white text-2xl font-bold" style="display: none;">
+         RR
+        </div>
+       </div>
+       <h3 class="font-bold text-lg text-white mb-1">Romel Romero</h3>
+       <p class="text-red-300 text-sm mb-2">CEO and Founder of OJT Connect</p>
+       <p class="text-gray-400 text-xs">🇺🇸 San Diego, California</p>
+      </div>
+     </div>
+    </div><!-- Event Details Brochure Section -->
+    <div class="floating-card rounded-2xl card-shadow p-8 mb-12">
+     <div class="grid md:grid-cols-2 gap-8"><!-- Schedule Information -->
+      <div>
+       <h2 id="schedule-title" class="text-3xl font-bold text-white mb-6 flex items-center">📅 Event Schedule</h2>
+       <div class="space-y-4">
+        <div class="bg-gradient-to-r from-purple-600/10 to-pink-600/10 backdrop-filter backdrop-blur-sm rounded-xl p-6 border border-white/10">
+         <h3 class="font-bold text-purple-300 mb-3 text-lg">Wednesday, November 12, 2025</h3>
+         <p class="text-gray-300 mb-2">⏰ 9:00 AM – 11:30 AM (Philippine Time)</p>
+         <p class="text-gray-300 mb-4">📍 BCA 171 / B187 (Tentative)</p><a href="https://meet.google.com/ufx-yvzb-zuq" target="_blank" rel="noopener noreferrer" class="inline-block tech-button text-white px-6 py-3 rounded-lg font-semibold"> 💻 Join Google Meet </a>
+        </div>
+        <div class="bg-gradient-to-r from-blue-600/10 to-cyan-600/10 backdrop-filter backdrop-blur-sm rounded-xl p-6 border border-white/10">
+         <h3 class="font-bold text-blue-300 mb-3 text-lg">Friday, November 14, 2025</h3>
+         <p class="text-gray-300 mb-2">⏰ 9:00 AM – 12:00 NN (Philippine Time)</p>
+         <p class="text-gray-300">📍 Venue TBA</p>
+        </div>
+       </div>
+      </div><!-- Competition Themes -->
+      <div>
+       <h2 class="text-3xl font-bold text-white mb-6">🎯 Competition Themes</h2>
+       <div class="grid grid-cols-2 gap-4">
+        <div class="theme-badge text-white rounded-xl p-6 text-center">
+         <div class="text-3xl mb-3">
+          🌳
+         </div>
+         <div class="font-semibold text-sm">
+          Deforestation &amp; Biodiversity
+         </div>
+        </div>
+        <div class="theme-badge text-white rounded-xl p-6 text-center">
+         <div class="text-3xl mb-3">
+          ⚡
+         </div>
+         <div class="font-semibold text-sm">
+          Renewable Energy
+         </div>
+        </div>
+        <div class="theme-badge text-white rounded-xl p-6 text-center">
+         <div class="text-3xl mb-3">
+          🏥
+         </div>
+         <div class="font-semibold text-sm">
+          Healthcare &amp; Medical
+         </div>
+        </div>
+        <div class="theme-badge text-white rounded-xl p-6 text-center">
+         <div class="text-3xl mb-3">
+          🌾
+         </div>
+         <div class="font-semibold text-sm">
+          Agriculture &amp; Agribusiness
+         </div>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div><!-- Teams Presenting Wednesday -->
+    <div class="floating-card rounded-2xl card-shadow p-8 mb-12">
+     <h2 class="text-3xl font-bold text-white mb-8 text-center">🚀 Teams Presenting Wednesday</h2>
+     <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+      <div class="bg-gradient-to-br from-purple-600/20 to-purple-800/20 backdrop-filter backdrop-blur-sm text-white rounded-xl p-6 text-center card-shadow border border-purple-500/20 hover:border-purple-400/40 transition-all duration-300 hover:scale-105">
+       <div class="w-16 h-16 mx-auto mb-4 rounded-lg overflow-hidden bg-white/10 flex items-center justify-center"><img src="https://imgur.com/Ejb2Fre.jpg" alt="Agridry Logo" class="w-full h-full object-contain" onerror="this.src=''; this.alt='Logo not available'; this.style.display='none'; this.nextElementSibling.style.display='flex';">
+        <div class="w-full h-full flex items-center justify-center text-4xl" style="display: none;">
+         🌾
+        </div>
+       </div>
+       <div class="font-bold text-xl mb-2">
+        Agridry
+       </div>
+       <div class="text-purple-200 text-sm mb-3">
+        Agriculture Tech
+       </div><a href="https://drive.google.com/drive/folders/1gHi71WGxPTcx5eLyVPKUUPnFRyX0YBI-?usp=sharing" target="_blank" rel="noopener noreferrer" class="inline-block bg-purple-600/30 hover:bg-purple-600/50 text-white px-4 py-2 rounded-lg text-xs font-medium transition-all duration-200"> 📁 View Materials </a>
+      </div>
+      <div class="bg-gradient-to-br from-blue-600/20 to-blue-800/20 backdrop-filter backdrop-blur-sm text-white rounded-xl p-6 text-center card-shadow border border-blue-500/20 hover:border-blue-400/40 transition-all duration-300 hover:scale-105">
+       <div class="w-16 h-16 mx-auto mb-4 rounded-lg overflow-hidden bg-white/10 flex items-center justify-center"><img src="https://imgur.com/1hvvvHY.jpg" alt="ClinicqLine Logo" class="w-full h-full object-contain" onerror="this.src=''; this.alt='Logo not available'; this.style.display='none'; this.nextElementSibling.style.display='flex';">
+        <div class="w-full h-full flex items-center justify-center text-4xl" style="display: none;">
+         🏥
+        </div>
+       </div>
+       <div class="font-bold text-xl mb-2">
+        ClinicqLine
+       </div>
+       <div class="text-blue-200 text-sm mb-3">
+        Healthcare Solutions
+       </div><a href="https://drive.google.com/drive/folders/1t-T7ZmR-SuaYlXTC2Zt1VafcAmx0Xany?usp=sharing" target="_blank" rel="noopener noreferrer" class="inline-block bg-blue-600/30 hover:bg-blue-600/50 text-white px-4 py-2 rounded-lg text-xs font-medium transition-all duration-200"> 📁 View Materials </a>
+      </div>
+      <div class="bg-gradient-to-br from-green-600/20 to-green-800/20 backdrop-filter backdrop-blur-sm text-white rounded-xl p-6 text-center card-shadow border border-green-500/20 hover:border-green-400/40 transition-all duration-300 hover:scale-105">
+       <div class="w-16 h-16 mx-auto mb-4 rounded-lg overflow-hidden bg-white/10 flex items-center justify-center"><img src="https://imgur.com/TC8fEzd.jpg" alt="GreenStamp Logo" class="w-full h-full object-contain" onerror="this.src=''; this.alt='Logo not available'; this.style.display='none'; this.nextElementSibling.style.display='flex';">
+        <div class="w-full h-full flex items-center justify-center text-4xl" style="display: none;">
+         ♻️
+        </div>
+       </div>
+       <div class="font-bold text-xl mb-2">
+        GreenStamp
+       </div>
+       <div class="text-green-200 text-sm mb-3">
+        Environmental Tech
+       </div><a href="https://drive.google.com/drive/folders/1MLUcEemsFz3pMjV2v278y6ppp9pb8uJP?usp=sharing" target="_blank" rel="noopener noreferrer" class="inline-block bg-green-600/30 hover:bg-green-600/50 text-white px-4 py-2 rounded-lg text-xs font-medium transition-all duration-200"> 📁 View Materials </a>
+      </div>
+      <div class="bg-gradient-to-br from-orange-600/20 to-yellow-600/20 backdrop-filter backdrop-blur-sm text-white rounded-xl p-6 text-center card-shadow border border-orange-500/20 hover:border-orange-400/40 transition-all duration-300 hover:scale-105">
+       <div class="w-16 h-16 mx-auto mb-4 rounded-lg overflow-hidden bg-white/10 flex items-center justify-center"><img src="https://imgur.com/1IBydGG.jpg" alt="Solaire Logo" class="w-full h-full object-contain" onerror="this.src=''; this.alt='Logo not available'; this.style.display='none'; this.nextElementSibling.style.display='flex';">
+        <div class="w-full h-full flex items-center justify-center text-4xl" style="display: none;">
+         ☀️
+        </div>
+       </div>
+       <div class="font-bold text-xl mb-2">
+        Solaire
+       </div>
+       <div class="text-orange-200 text-sm mb-3">
+        Renewable Energy
+       </div><a href="https://drive.google.com/drive/folders/1Kdmnu2owHivaJUFIk7W76Bc2VpJ9RKwC?usp=sharing" target="_blank" rel="noopener noreferrer" class="inline-block bg-orange-600/30 hover:bg-orange-600/50 text-white px-4 py-2 rounded-lg text-xs font-medium transition-all duration-200"> 📁 View Materials </a>
+      </div>
+     </div>
+    </div><!-- Scoring Categories -->
+    <div class="floating-card rounded-2xl card-shadow p-8 mb-12">
+     <h2 id="scoring-title" class="text-3xl font-bold text-white mb-8 text-center">📊 Scoring Categories</h2>
+     <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6"><!-- Pitch Deck -->
+      <div class="category-card rounded-xl p-6">
+       <div class="text-center mb-4">
+        <div class="text-4xl mb-3">
+         📋
+        </div>
+        <h3 class="font-bold text-xl text-white">Pitch Deck</h3>
+        <div class="text-2xl font-bold text-purple-400 mt-2">
+         100 pts
+        </div>
+       </div>
+       <ul class="text-sm text-gray-300 space-y-2">
+        <li>• Clarity (20 pts)</li>
+        <li>• Innovation (20 pts)</li>
+        <li>• Idea Feasibility (20 pts)</li>
+        <li>• Design/Visual Appeal (20 pts)</li>
+        <li>• Team Readiness (20 pts)</li>
+       </ul>
+      </div><!-- Live Pitch -->
+      <div class="category-card rounded-xl p-6">
+       <div class="text-center mb-4">
+        <div class="text-4xl mb-3">
+         🎤
+        </div>
+        <h3 class="font-bold text-xl text-white">Live Pitch</h3>
+        <div class="text-2xl font-bold text-blue-400 mt-2">
+         100 pts
+        </div>
+       </div>
+       <ul class="text-sm text-gray-300 space-y-2">
+        <li>• Problem (20 pts)</li>
+        <li>• Impact (20 pts)</li>
+        <li>• Delivery (20 pts)</li>
+        <li>• Timing (20 pts)</li>
+        <li>• Q&amp;A (20 pts)</li>
+       </ul>
+      </div><!-- Brochure -->
+      <div class="category-card rounded-xl p-6">
+       <div class="text-center mb-4">
+        <div class="text-4xl mb-3">
+         📄
+        </div>
+        <h3 class="font-bold text-xl text-white">Brochure</h3>
+        <div class="text-2xl font-bold text-green-400 mt-2">
+         100 pts
+        </div>
+       </div>
+       <ul class="text-sm text-gray-300 space-y-2">
+        <li>• Content (20 pts)</li>
+        <li>• Visuals (20 pts)</li>
+        <li>• Tech Clarity (20 pts)</li>
+        <li>• Call to Action (20 pts)</li>
+        <li>• Polish (20 pts)</li>
+       </ul>
+      </div><!-- Poster -->
+      <div class="category-card rounded-xl p-6">
+       <div class="text-center mb-4">
+        <div class="text-4xl mb-3">
+         🖼️
+        </div>
+        <h3 class="font-bold text-xl text-white">Poster</h3>
+        <div class="text-2xl font-bold text-orange-400 mt-2">
+         100 pts
+        </div>
+       </div>
+       <ul class="text-sm text-gray-300 space-y-2">
+        <li>• Key Message (20 pts)</li>
+        <li>• Layout (20 pts)</li>
+        <li>• Creativity (20 pts)</li>
+        <li>• Hierarchy (20 pts)</li>
+        <li>• Accuracy (20 pts)</li>
+       </ul>
+      </div>
+     </div>
+     <div class="mt-8 bg-gradient-to-r from-purple-600/10 to-blue-600/10 backdrop-filter backdrop-blur-sm rounded-xl p-6 border border-white/10">
+      <h3 class="font-bold text-xl text-white mb-3">📝 Total Score: 400 Points Maximum</h3>
+      <p class="text-gray-300">Each criterion is scored from 0-20 points. Please ensure accuracy in all technical claims and data presented by teams.</p>
+     </div>
+    </div><!-- Scoresheet Link -->
+    <div class="floating-card rounded-2xl card-shadow p-8 text-center mb-12">
+     <h2 class="text-3xl font-bold text-white mb-6">🏆 Submit Your Scores</h2>
+     <p class="text-gray-300 mb-8 max-w-2xl mx-auto">Click the button below to access the official judging scoresheet. Please submit your scores for each team across all four categories.</p><a id="spreadsheet-link" href="https://docs.google.com/spreadsheets/d/1iCypbHL1t0IpcsRI7FLZmznpDwvkjsLL/edit?usp=sharing&amp;ouid=139408&amp;rtpof=true&amp;sd=true" target="_blank" rel="noopener noreferrer" class="inline-block tech-button text-white font-bold py-4 px-8 rounded-xl transition-all duration-200 transform hover:scale-105"> 📊 Open Judging Scoresheet </a>
+     <p class="text-gray-400 text-sm mt-6">The scoresheet will open in a new tab</p>
+    </div><!-- Judge Bionotes Section -->
+    <div class="floating-card rounded-2xl card-shadow p-8">
+     <h2 class="text-3xl font-bold text-white mb-8 text-center">📖 Featured Judge Bionotes</h2>
+     <div class="space-y-8"><!-- Olga Mamlyga Bionote -->
+      <div class="bg-gradient-to-r from-pink-600/10 to-purple-600/10 backdrop-filter backdrop-blur-sm rounded-xl p-8 border border-pink-500/20">
+       <div class="flex flex-col md:flex-row gap-6 items-start">
+        <div class="flex-shrink-0">
+         <div class="w-32 h-32 rounded-full overflow-hidden border-4 border-pink-400/30 shadow-lg"><img src="https://imgur.com/NxtAxp8.jpg" alt="Olga Mamlyga" class="w-full h-full object-cover" onerror="this.src=''; this.alt='Photo not available'; this.style.display='none'; this.nextElementSibling.style.display='flex';">
+          <div class="w-full h-full bg-gradient-to-br from-pink-500 to-rose-500 flex items-center justify-center text-white text-3xl font-bold" style="display: none;">
+           OM
+          </div>
+         </div>
+        </div>
+        <div class="flex-1">
+         <h3 class="text-2xl font-bold text-pink-300 mb-2">Olga Mamlyga</h3>
+         <p class="text-pink-200 text-sm mb-1">Co-Founder &amp; CEO IT-AI Solutions &amp; Quantum Scouts</p>
+         <p class="text-gray-400 text-xs mb-4">🇨🇭 Switzerland</p>
+         <p class="text-gray-300 leading-relaxed">Olga Mamlyga is a deep tech entrepreneur and CEO of IT-AI Solutions and Quantum Scouts, where she leads a world-class team pushing the boundaries of quantum integration. With a passion for bridging science and strategy, she transforms complex technologies like True Quantum Network into solutions that solve real-world challenges: from cryptocurrency security to industrial innovation. Her mission is to make quantum innovation accessible, practical, and impactful across global industries.</p>
+        </div>
+       </div>
+      </div><!-- Tan Qian Wen Bionote -->
+      <div class="bg-gradient-to-r from-indigo-600/10 to-purple-600/10 backdrop-filter backdrop-blur-sm rounded-xl p-8 border border-indigo-500/20">
+       <div class="flex flex-col md:flex-row gap-6 items-start">
+        <div class="flex-shrink-0">
+         <div class="w-32 h-32 rounded-full overflow-hidden border-4 border-indigo-400/30 shadow-lg"><img src="https://imgur.com/roNHAfn.jpg" alt="Tan Qian Wen" class="w-full h-full object-cover" onerror="this.src=''; this.alt='Photo not available'; this.style.display='none'; this.nextElementSibling.style.display='flex';">
+          <div class="w-full h-full bg-gradient-to-br from-indigo-500 to-purple-500 flex items-center justify-center text-white text-3xl font-bold" style="display: none;">
+           TQ
+          </div>
+         </div>
+        </div>
+        <div class="flex-1">
+         <h3 class="text-2xl font-bold text-indigo-300 mb-2">Tan Qian Wen</h3>
+         <p class="text-indigo-200 text-sm mb-1">Vice President IEM Student Section, Multi language debater</p>
+         <p class="text-gray-400 text-xs mb-4">🇲🇾 Malaysia | Graduate GENIUS@Pintar Centre, UKM</p>
+         <p class="text-gray-300 leading-relaxed">Tan Qian Wen is studying Electronic, Electrical, and Systems Engineering with a deep passion for web development and emerging technologies including Blockchain, Quantum Computing, Forecasting, and AI Robotics. She has participated in and won several hackathons, where she transforms innovative ideas into real-world solutions. Beyond technology, Tan has experience in social entrepreneurship, combining business with purpose to support underprivileged communities while creating sustainable impact. She is highly motivated to continuously develop herself in every aspect, believing in striving for excellence, embracing challenges, and becoming a better version of herself each day.</p>
+        </div>
+       </div>
+      </div><!-- Romel Romero Bionote -->
+      <div class="bg-gradient-to-r from-red-600/10 to-orange-600/10 backdrop-filter backdrop-blur-sm rounded-xl p-8 border border-red-500/20">
+       <div class="flex flex-col md:flex-row gap-6 items-start">
+        <div class="flex-shrink-0">
+         <div class="w-32 h-32 rounded-full overflow-hidden border-4 border-red-400/30 shadow-lg"><img src="https://imgur.com/LUWbIOX.jpg" alt="Romel Romero" class="w-full h-full object-cover" onerror="this.src=''; this.alt='Photo not available'; this.style.display='none'; this.nextElementSibling.style.display='flex';">
+          <div class="w-full h-full bg-gradient-to-br from-red-500 to-orange-500 flex items-center justify-center text-white text-3xl font-bold" style="display: none;">
+           RR
+          </div>
+         </div>
+        </div>
+        <div class="flex-1">
+         <h3 class="text-2xl font-bold text-red-300 mb-2">Romel Romero</h3>
+         <p class="text-red-200 text-sm mb-1">CEO and Founder of OJT Connect</p>
+         <p class="text-gray-400 text-xs mb-4">🇺🇸 San Diego, California | International Faculty, MSU-IIT</p>
+         <p class="text-gray-300 leading-relaxed mb-4">Romel Romero is a San Diego-based tech founder, philanthropist, and international faculty member at the highly ranked Mindanao State University – Iligan Institute of Technology. He is known for his extensive experience in mobile app and website development and is the founder of Good Day Communications and Dipster Development, two ventures that reflect his passion for innovation and global impact.</p>
+         <p class="text-gray-300 leading-relaxed mb-4">Romel is the visionary behind OJT Connect, a pioneering platform designed to address job mismatch in the Philippines. OJT Connect connects college students undergoing on-the-job training, alumni, and career shifters with companies locally and abroad, enabling them to gain relevant work experience in their fields with the goal of securing employment that aligns with their career paths. Through this platform, Romel aims to transform the Filipino workforce, unlocking hidden talent and showcasing the Philippines' vast potential to the global market.</p>
+         <p class="text-gray-300 leading-relaxed mb-4">His expertise in technology and thought leadership have earned him significant recognition. He was named one of the 2024 &amp; 2025 Leaders of Influence in Technology by the San Diego Business Journal and a 2023 Honorary Listee of Marquis Who's Who of America. As a well-regarded keynote speaker, Romel has shared his insights on technology's power to drive positive change at multiple Polytechnic Universities of the Philippines, Pangasinan State Universities, and The Manila Times College.</p>
+         <p class="text-gray-300 leading-relaxed">In addition to his entrepreneurial ventures, Romel is deeply committed to social impact. He has donated tablets to support distance learning in rural universities and led on-the-job training programs for computer science and business graduates. His efforts reflect his unwavering dedication to both personal fulfillment and the broader social good, driven by his belief in the power of technology and education to create meaningful change for future generations.</p>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </div>
+  </div>
+  <script>
+    const defaultConfig = {
+      background_color: "#0a0a0a",
+      primary_color: "#7c3aed",
+      text_color: "#ffffff",
+      accent_color: "#ec4899",
+      card_color: "#ffffff",
+      font_family: "Inter, -apple-system, BlinkMacSystemFont, sans-serif",
+      font_size: 16,
+      event_title: "5th Technopreneurship Pitch Competition",
+      event_subtitle: "Empowering Innovation Through Technology",
+      welcome_message: "Welcome, esteemed judges! Your expertise and insights will help shape the future of technological innovation.",
+      schedule_title: "📅 Event Schedule",
+      scoring_title: "📊 Scoring Categories",
+      spreadsheet_url: "https://docs.google.com/spreadsheets/d/1iCypbHL1t0IpcsRI7FLZmznpDwvkjsLL/edit?usp=sharing&ouid=139408&rtpof=true&sd=true"
+    };
+
+    // Toggle welcome letter functionality
+    function toggleWelcomeLetter() {
+      const content = document.getElementById('welcome-content');
+      const toggleText = document.getElementById('toggle-text');
+      const toggleIcon = document.getElementById('toggle-icon');
+      
+      if (content.classList.contains('hidden')) {
+        content.classList.remove('hidden');
+        toggleText.textContent = '📧 Hide Welcome Letter';
+        toggleIcon.style.transform = 'rotate(180deg)';
+      } else {
+        content.classList.add('hidden');
+        toggleText.textContent = '📧 Read Full Welcome Letter';
+        toggleIcon.style.transform = 'rotate(0deg)';
+      }
+    }
+
+    // Element SDK functions
+    async function onConfigChange(config) {
+      const baseFontStack = 'system-ui, -apple-system, sans-serif';
+      const customFont = config.font_family || defaultConfig.font_family;
+      const baseSize = config.font_size || defaultConfig.font_size;
+
+      // Apply font family
+      document.body.style.fontFamily = `${customFont}, ${baseFontStack}`;
+
+      // Update text content and sizing
+      const eventTitle = document.getElementById('event-title');
+      if (eventTitle) {
+        eventTitle.textContent = config.event_title || defaultConfig.event_title;
+        eventTitle.style.fontSize = `${baseSize * 3}px`;
+        eventTitle.style.color = config.card_color || defaultConfig.card_color;
+      }
+
+      const eventSubtitle = document.getElementById('event-subtitle');
+      if (eventSubtitle) {
+        eventSubtitle.textContent = config.event_subtitle || defaultConfig.event_subtitle;
+        eventSubtitle.style.fontSize = `${baseSize * 1.25}px`;
+      }
+
+      const welcomeMessage = document.getElementById('welcome-message');
+      if (welcomeMessage) {
+        welcomeMessage.textContent = config.welcome_message || defaultConfig.welcome_message;
+        welcomeMessage.style.fontSize = `${baseSize * 1.125}px`;
+      }
+
+      const scheduleTitle = document.getElementById('schedule-title');
+      if (scheduleTitle) {
+        scheduleTitle.textContent = config.schedule_title || defaultConfig.schedule_title;
+        scheduleTitle.style.fontSize = `${baseSize * 1.875}px`;
+        scheduleTitle.style.color = config.text_color || defaultConfig.text_color;
+      }
+
+      const scoringTitle = document.getElementById('scoring-title');
+      if (scoringTitle) {
+        scoringTitle.textContent = config.scoring_title || defaultConfig.scoring_title;
+        scoringTitle.style.fontSize = `${baseSize * 1.875}px`;
+        scoringTitle.style.color = config.text_color || defaultConfig.text_color;
+      }
+
+      const spreadsheetLink = document.getElementById('spreadsheet-link');
+      if (spreadsheetLink) {
+        spreadsheetLink.href = config.spreadsheet_url || defaultConfig.spreadsheet_url;
+      }
+    }
+
+    function mapToCapabilities(config) {
+      return {
+        recolorables: [
+          {
+            get: () => config.background_color || defaultConfig.background_color,
+            set: (value) => {
+              config.background_color = value;
+              window.elementSdk.setConfig({ background_color: value });
+            }
+          },
+          {
+            get: () => config.primary_color || defaultConfig.primary_color,
+            set: (value) => {
+              config.primary_color = value;
+              window.elementSdk.setConfig({ primary_color: value });
+            }
+          },
+          {
+            get: () => config.text_color || defaultConfig.text_color,
+            set: (value) => {
+              config.text_color = value;
+              window.elementSdk.setConfig({ text_color: value });
+            }
+          },
+          {
+            get: () => config.accent_color || defaultConfig.accent_color,
+            set: (value) => {
+              config.accent_color = value;
+              window.elementSdk.setConfig({ accent_color: value });
+            }
+          },
+          {
+            get: () => config.card_color || defaultConfig.card_color,
+            set: (value) => {
+              config.card_color = value;
+              window.elementSdk.setConfig({ card_color: value });
+            }
+          }
+        ],
+        borderables: [],
+        fontEditable: {
+          get: () => config.font_family || defaultConfig.font_family,
+          set: (value) => {
+            config.font_family = value;
+            window.elementSdk.setConfig({ font_family: value });
+          }
+        },
+        fontSizeable: {
+          get: () => config.font_size || defaultConfig.font_size,
+          set: (value) => {
+            config.font_size = value;
+            window.elementSdk.setConfig({ font_size: value });
+          }
+        }
+      };
+    }
+
+    function mapToEditPanelValues(config) {
+      return new Map([
+        ["event_title", config.event_title || defaultConfig.event_title],
+        ["event_subtitle", config.event_subtitle || defaultConfig.event_subtitle],
+        ["welcome_message", config.welcome_message || defaultConfig.welcome_message],
+        ["schedule_title", config.schedule_title || defaultConfig.schedule_title],
+        ["scoring_title", config.scoring_title || defaultConfig.scoring_title],
+        ["spreadsheet_url", config.spreadsheet_url || defaultConfig.spreadsheet_url]
+      ]);
+    }
+
+    // Event listeners
+    document.addEventListener('DOMContentLoaded', function() {
+      if (window.elementSdk) {
+        window.elementSdk.init({
+          defaultConfig,
+          onConfigChange,
+          mapToCapabilities,
+          mapToEditPanelValues
+        });
+      }
+      
+      // Welcome letter toggle listener
+      document.getElementById('welcome-toggle').addEventListener('click', toggleWelcomeLetter);
+    });
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'99cb41e67354c6f3',t:'MTc2MjgzNzU1Ni4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
